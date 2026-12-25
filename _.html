@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สุขสันต์วันคริสต์มาส มะลิ</title>
+<meta name="claude:search" content="การ์ดคริสต์มาสแบบโต้ตอบได้ มีดอกมะลิร่วงเหมือนหิมะบนท้องฟ้ากลางคืน แตะปุ่มเพื่ออ่านคำอวยพรทีละบรรทัด">
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Sarabun:wght@300;600&display=swap" rel="stylesheet">
+<link href="mali.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#3d3a7a;--deep:#b9a4e3;--petal:#fffdf5;--gold:#f2c66d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#8fa6e8,var(--deep)) var(--deep);text-shadow:0 1px 4px rgba(61,58,122,.55);color:var(--petal);font-family:Sarabun,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1.5rem;box-sizing:border-box}
+h1{font:700 clamp(2.4rem,11vw,4.5rem)/1.45 Charm,cursive;margin:0;color:#fff}
+p{margin:0;font-weight:300;font-size:1.15rem;line-height:1.9;max-width:24rem}
+#msg p{opacity:0;transition:opacity 1.2s}
+#msg p.on{opacity:1}
+#msg{background:var(--petal);color:var(--night);padding:1.5rem;border-radius:.5rem;border-top:8px solid var(--gold);max-width:24rem}
+#msg::before{content:'🌼 ถึง มะลิ';font:700 1.6rem Charm,cursive}
+#open{background:none;font-size:3rem;line-height:1.3;height:23rem;display:flex;align-items:flex-start;touch-action:none}
+#msg,button,input{text-shadow:none}
+body.night{background:radial-gradient(circle at 82% 12%,#fff6c9 0 2rem,transparent 2.2rem),linear-gradient(#0b1238,#2b2f6b) #0b1238}
+#open{position:relative;width:100%;max-width:24rem;justify-content:center;overflow:hidden}
+#open::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2rem;border-radius:50% 50% 0 0/1rem 1rem 0 0;background:#4caf61}
+#open::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(172deg,transparent 0 2.6rem,rgba(255,255,255,.35) 2.6rem 2.7rem,transparent 2.7rem 4rem);-webkit-mask:repeating-linear-gradient(90deg,#000 0 5rem,transparent 5rem 9rem);mask:repeating-linear-gradient(90deg,#000 0 5rem,transparent 5rem 9rem);animation:gust .7s linear infinite}
+@keyframes gust{to{-webkit-mask-position:-9rem 0;mask-position:-9rem 0}}
+#santa{position:relative;z-index:1;animation:fly 1.1s ease-in-out infinite alternate}
+@keyframes fly{from{translate:-3rem 0;rotate:-14deg}to{translate:3rem -.6rem;rotate:16deg}}
+#santa.down{animation:none}
+#santa.down .bal,#open:has(.down)::before,#stars,#letter{display:none}
+#santa.dizzy #stars{display:inline}
+#stars g{transform-origin:90px 120px;animation:sway .5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+#head{transform-origin:90px 200px}
+#santa.shake #head{animation:sway .12s linear 8 alternate}
+#santa.give #letter{display:inline}
+#msg{position:fixed;inset:0;z-index:5;max-width:none;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:1.2rem;padding:5rem 2rem;box-sizing:border-box;background:#ffd9e6;color:#6b2e4e;border:10px dashed #fff;border-radius:1.2rem;animation:zoom .9s cubic-bezier(.2,.8,.2,1)}
+#msg::before{content:none}
+#msg .to{font:700 1.7rem/1.6 Charm,cursive}
+.deco{position:absolute;font-size:2.4rem}
+@keyframes zoom{from{transform:translateY(12vh) scale(.18);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#msg,#santa,#open::before,#stars g,#head{animation:none!important}}
+#santa{display:block;width:10rem;height:15rem;transition:transform .35s}
+button{font:600 1.05rem Sarabun,sans-serif;background:var(--gold);color:var(--night);border:0;border-radius:99px;padding:.8rem 1.8rem;cursor:pointer}
+[hidden]{display:none!important}
+input{font:1.05rem Sarabun,sans-serif;text-align:center;padding:.7rem 1rem;border-radius:99px;border:0;width:12rem;margin:.8rem .3rem}
+#game{width:100%;max-width:24rem}
+#field{position:relative;height:45vh;margin-top:1rem;border:1px dashed var(--gold);border-radius:1rem}
+#field button{position:absolute;left:40%;top:40%;background:none;padding:0;font-size:2.8rem;line-height:1.2}
+button:focus-visible{outline:3px solid var(--petal);outline-offset:3px}
+
+/* =====================================
+   RESPONSIVE DESIGN - ALL DEVICES
+===================================== */
+
+/* ป้องกันขนาดองค์ประกอบเกินหน้าจอ */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    width: 100%;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+/* หน้าหลัก */
+main {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding:
+        max(1.5rem, env(safe-area-inset-top))
+        max(1rem, env(safe-area-inset-right))
+        max(1.5rem, env(safe-area-inset-bottom))
+        max(1rem, env(safe-area-inset-left));
+}
+
+/* หัวข้อ */
+h1 {
+    font-size: clamp(2rem, 8vw, 4.5rem);
+    line-height: 1.3;
+    overflow-wrap: break-word;
+}
+
+/* ข้อความทั่วไป */
+p {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(1rem, 3.8vw, 1.2rem);
+    line-height: 1.85;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+/* กล่องจดหมาย */
+#msg {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+
+    max-width: none;
+    max-height: none;
+
+    padding:
+        clamp(1.5rem, 5vw, 3rem)
+        clamp(1rem, 5vw, 3rem);
+
+    padding-top:
+        max(2rem, env(safe-area-inset-top));
+    padding-bottom:
+        max(2rem, env(safe-area-inset-bottom));
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: clamp(1rem, 3vh, 1.8rem);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    border-width: clamp(5px, 1.5vw, 10px);
+    border-radius: clamp(0.8rem, 3vw, 1.5rem);
+
+    text-align: center;
+}
+
+/* หัวจดหมาย */
+#msg .to {
+    width: 100%;
+    max-width: 42rem;
+
+    font-size: clamp(1.3rem, 4.5vw, 1.9rem);
+    line-height: 1.6;
+
+    margin: 0 auto;
+}
+
+/* เนื้อหาจดหมาย */
+#msg p {
+    width: 100%;
+    max-width: 42rem;
+
+    margin: 0 auto;
+
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    line-height: 2;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+
+    text-align: center;
+}
+
+/* ตกแต่งจดหมาย */
+#msg .deco {
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+    pointer-events: none;
+}
+
+/* ปุ่ม */
+button {
+    max-width: 100%;
+    min-height: 44px;
+    font-size: clamp(0.95rem, 3vw, 1.05rem);
+}
+
+/* ช่องกรอกรหัส */
+input {
+    max-width: 100%;
+    font-size: 16px;
+}
+
+/* ซานต้า */
+#open {
+    width: min(100%, 24rem);
+    max-width: 100%;
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media screen and (max-width: 600px) {
+
+    main {
+        gap: 1rem;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 10vw, 3rem);
+    }
+
+    #msg {
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+        gap: 1.2rem;
+    }
+
+    #msg p {
+        font-size: clamp(1rem, 4.2vw, 1.15rem);
+        line-height: 1.9;
+    }
+
+    #msg .to {
+        font-size: clamp(1.25rem, 5vw, 1.6rem);
+    }
+
+    #msg .deco {
+        font-size: 1.5rem;
+    }
+
+    #open {
+        height: min(45vh, 23rem);
+    }
+
+    #santa {
+        width: min(9rem, 45vw);
+        height: auto;
+    }
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media screen and (min-width: 601px)
+and (max-width: 1024px) {
+
+    #msg {
+        padding: 3rem 3rem;
+    }
+
+    #msg p {
+        max-width: 38rem;
+        font-size: 1.2rem;
+        line-height: 2;
+    }
+}
+
+/* =====================================
+   DESKTOP
+===================================== */
+
+@media screen and (min-width: 1025px) {
+
+    #msg {
+        padding: 4rem 3rem;
+    }
+
+    #msg p {
+        max-width: 48rem;
+        font-size: 1.25rem;
+        line-height: 2;
+    }
+
+    #msg .to {
+        font-size: 2rem;
+    }
+}
+
+/* =====================================
+   LANDSCAPE MOBILE
+===================================== */
+
+@media screen and (max-height: 500px)
+and (orientation: landscape) {
+
+    #msg {
+        justify-content: flex-start;
+        padding-top: 1.5rem;
+        padding-bottom: 1.5rem;
+        gap: 0.8rem;
+    }
+
+    #msg p {
+        line-height: 1.7;
+    }
+
+    main {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+}
+
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+    }
+}
+
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<h1>Merry Christmas<span id="name" hidden><br>Mali</span></h1>
+<form id="gate">
+<p><label for="pw">ใครน่ารักที่สุด?</label></p>
+<input id="pw" autocomplete="off" placeholder="พิมพ์คำตอบ">
+<button>ปลดล็อก</button>
+<p id="err" role="alert"></p>
+</form>
+<div id="msg" aria-live="polite" hidden>
+<h3 class="to">To Mali, my special person ♡</h3>
+<p>Merry Christmas นะมะลิ 🎄❤️</p>
+<p>คริสต์มาสปีนี้เค้ามีอะไรอยากบอกมะลินิดหน่อยย</p>
+<p>เค้าชอบเวลาที่ได้คุยกับมะลิมากๆเยยย แค่ได้เล่นเกมด้วยกัน คุยเล่นกัน ก็ทำให้เค้าฟินมากกกกกก</p>
+<p>มะลิเป็นคนแรกเลยนะที่เค้าตั้งใจเป็นฝ่ายเริ่มจีบก่อน อาจจะมีเงอะงะบ้าง55555 แต่ทุกอย่างที่เค้าทำเค้าตั้งใจนะเพราะเค้าอยากรู้จักมะลิให้มากขึ้นจริงๆ</p>
+<p>ถ้าบางครั้งเค้าดูเปิ่นๆหรือทำอะไรไม่ค่อยเก่ง ช่วยเอ็นดูและอรุ่มอร่วยให้เค้าหน่อยนะคะ ถือว่าคนกำลังหัดจีบอยู่ขอคะแนนความพยายามด้วยย 🥺</p>
+<p>สุดท้ายนี้เค้าดีใจนะที่ได้รู้จักมะลิ ขอบคุณที่เข้ามาเป็นความสุขเล็กๆในแต่ละวันของเค้า หวังว่าเราจะได้สร้างความทรงจำดีๆด้วยกันอีกเยอะๆเลยนะ</p>
+<h3>And if I could wish for one more thing this Christmas, I'd wish for more days with you. 🎁</h3>
+<div class="gif-container">
+    <img src="christmas.gif" alt="Christmas animation">
+</div>
+<span class="deco" aria-hidden="true" style="top:4%;left:5%">🎄</span><span class="deco" aria-hidden="true" style="top:6%;right:5%">🎀</span><span class="deco" aria-hidden="true" style="top:48%;right:2%">❄️</span><span class="deco" aria-hidden="true" style="bottom:5%;left:6%">⛄</span><span class="deco" aria-hidden="true" style="bottom:4%;right:6%">🎁</span>
+</div>
+<button id="open" hidden aria-label="ดึงซานต้าลงมา"><svg id="santa" viewBox="0 0 200 300" aria-hidden="true"><g class="bal" stroke="#fff" stroke-width="2" fill="none"><path d="M55 80Q70 130 128 172M100 62Q90 120 128 172M148 84Q150 130 128 172"/></g><g class="bal" stroke="#fff" stroke-width="3"><ellipse cx="55" cy="50" rx="27" ry="32" fill="#ffb3c7"/><ellipse cx="148" cy="54" rx="27" ry="32" fill="#b8ecd9"/><ellipse cx="101" cy="34" rx="27" ry="31" fill="#ffe29a"/></g><g fill="#5a3b35"><ellipse cx="72" cy="290" rx="20" ry="10"/><ellipse cx="122" cy="290" rx="20" ry="10"/></g><ellipse cx="97" cy="245" rx="52" ry="46" fill="#e8495f"/><path d="M47 258Q97 274 147 258" stroke="#4a3550" stroke-width="12" fill="none"/><rect x="87" y="256" width="20" height="18" rx="4" fill="#ffd463"/><path d="M130 230L128 176M64 230L40 250" stroke="#e8495f" stroke-width="20" stroke-linecap="round"/><g fill="#fff"><circle cx="128" cy="172" r="11"/><circle cx="38" cy="251" r="11"/></g><g id="letter"><path d="M64 230L42 128M130 230L140 128" stroke="#e8495f" stroke-width="20" stroke-linecap="round"/><rect x="34" y="62" width="114" height="68" rx="6" fill="#fffdf5" stroke="#e8495f" stroke-width="4"/><path d="M36 65L91 98L146 65" fill="none" stroke="#e8495f" stroke-width="3"/><text x="91" y="120" text-anchor="middle" font-size="15" fill="#3d3a7a">แตะเพื่ออ่าน</text><g fill="#fff"><circle cx="40" cy="128" r="11"/><circle cx="141" cy="128" r="11"/></g></g><g id="head"><circle cx="90" cy="180" r="35" fill="#ffd9c2"/><path d="M54 171Q70 115 120 144Q140 154 142 175L122 166Z" fill="#e8495f"/><g fill="#fff"><rect x="52" y="158" width="76" height="15" rx="8"/><circle cx="142" cy="179" r="10"/><path d="M55 189Q54 232 90 232Q126 232 125 189Q108 206 90 195Q72 206 55 189Z"/></g><path d="M69 182q6-8 12 0M99 182q6-8 12 0M82 209q8 7 16 0" stroke="#4a3550" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="90" cy="191" r="7" fill="#ff8f9e"/></g><g id="stars" font-size="26" fill="#ffe29a"><g><text x="30" y="128">★</text><text x="80" y="108">✦</text><text x="128" y="130">★</text></g></g></svg></button>
+<p id="hint" aria-live="polite" hidden>ซานต้าลอยไปกับลูกโป่ง! ปัดลงหรือแตะเพื่อดึงเขาลงมา</p>
+<audio id="bgMusic" preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+</main>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d');
+let w,h,f=[];
+function size(){w=innerWidth;h=innerHeight;c.width=w;c.height=h}
+size();addEventListener('resize',size);
+const make=y=>({x:Math.random()*w,y:y??-20,r:3+Math.random()*6,v:.3+Math.random()*.8,a:Math.random()*6});
+for(let i=0;i<45;i++)f.push(make(Math.random()*h));
+function flower(p){x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle='rgba(255,253,245,.85)';
+for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.ellipse(0,-p.r*.8,p.r*.38,p.r*.8,0,0,7);x.fill()}
+x.fillStyle='#f2c66d';x.beginPath();x.arc(0,0,p.r*.3,0,7);x.fill();x.restore()}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){x.clearRect(0,0,w,h);f.forEach((p,i)=>{if(!still){p.y+=p.v;p.a+=.008;p.x+=Math.sin(p.a)*.4;if(p.y>h+20)f[i]=make()}flower(p)});if(!still)requestAnimationFrame(draw)}
+draw();
+const $=s=>document.querySelector(s);
+
+// MUSIC SETTINGS
+const music = document.getElementById('bgMusic');
+
+// ตั้งค่าระดับเสียง 50%
+music.volume = 0.5;
+
+// กำหนดช่วงเวลาที่ต้องการเล่น
+const startTime = 75;  // 01:15 นาที
+const endTime = 194;   // 03:14 นาที
+
+// ฟังก์ชันเล่นเพลงเฉพาะท่อนที่เลือก
+function playMusic() {
+
+    // เริ่มเพลงที่เวลา 01:15
+    music.currentTime = startTime;
+
+    music.play().catch(error => {
+        console.log('ไม่สามารถเล่นเพลงได้:', error);
+    });
+}
+
+// ตรวจสอบเวลาขณะเล่นเพลง
+music.addEventListener('timeupdate', () => {
+
+    // เมื่อถึงเวลา 03:14 ให้หยุดเพลง
+    if (music.currentTime >= endTime) {
+
+        music.pause();
+
+        // เตรียมตำแหน่งเริ่มต้นไว้สำหรับเล่นใหม่
+        music.currentTime = startTime;
+    }
+});
+
+$('#gate').onsubmit=e=>{e.preventDefault();
+if($('#pw').value.replace(/\s/g,'').normalize()==='มะลิ'){$('#gate').hidden=true;$('#name').hidden=false;$('#open').hidden=false;$('#hint').hidden=false;document.body.classList.add('night')}
+else $('#err').textContent='ยังไม่ใช่นะ ใบ้ให้ว่าคนที่กำลังอ่านอยู่นี่แหละ'};
+let t=0;
+let phase='pull';
+const S=$('#santa'),H=$('#hint'),O=$('#open');
+const pull=()=>{
+if(phase==='read'){
+    document.body.classList.remove('night');
+    O.hidden=true;
+    H.hidden=true;
+    $('#msg').hidden=false;
+
+    // เปิดเพลงพร้อมจดหมาย
+    playMusic();
+document.querySelectorAll('#msg p').forEach((p,i)=>setTimeout(()=>p.classList.add('on'),900+i*900));return}
+if(phase!=='pull')return;
+t++;
+if(t<5){S.style.transform='translateY('+t+'rem)';H.textContent=['ลงมานิดนึงแล้ว','ลมแรงจัง ดึงอีก','อย่าปล่อยนะ!','อีกครั้งเดียว!'][t-1];return}
+phase='wait';S.style.transform='translateY(6rem)';S.classList.add('down','dizzy');H.textContent='ตุ้บ! มึนหัวไปหมดแล้ว';
+setTimeout(()=>{S.classList.replace('dizzy','shake');H.textContent='สะบัดหัวแป๊บ'},2200);
+setTimeout(()=>{S.classList.replace('shake','give');phase='read';H.textContent='มีจดหมายถึงมะลิ แตะเพื่ออ่าน';O.setAttribute('aria-label','แตะเพื่ออ่านจดหมาย')},3400)};
+$('#open').onpointerup=pull;
+$('#open').onclick=e=>{if(!e.detail)pull()};
+</script>
+
+</body>
+</html>
